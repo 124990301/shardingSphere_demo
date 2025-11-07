@@ -1,0 +1,79 @@
+server:
+  port: 8080
+
+spring:
+  shardingsphere:
+    datasource:
+      names: class_0,class_1
+
+      class_0:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://172.16.73.245:3306/class_0?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+        username: root
+        password: ABC123cd
+        type: com.zaxxer.hikari.HikariDataSource
+        hikari:
+          maximum-pool-size: 20
+          minimum-idle: 5
+          connection-timeout: 30000
+          idle-timeout: 600000
+          max-lifetime: 1800000
+        
+      class_1:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://172.16.73.245:3306/class_1?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+        username: root
+        password: ABC123cd
+        type: com.zaxxer.hikari.HikariDataSource
+        hikari:
+          maximum-pool-size: 20
+          minimum-idle: 5
+          connection-timeout: 30000
+          idle-timeout: 600000
+          max-lifetime: 1800000
+    
+    rules:
+      sharding:
+        tables:
+          student:
+            actual-data-nodes: class_$->{0..1}.student_$->{0..1}
+            database-strategy:
+              standard:
+                sharding-column: class_no
+                sharding-algorithm-name: class_no_inline
+            table-strategy:
+              standard:
+                sharding-column: student_id
+                sharding-algorithm-name: student_id_inline
+
+        sharding-algorithms:
+          class_no_inline:
+            type: CLASS_BASED
+            props:
+              strategy: standard
+              sharding-count: 2
+              algorithmClassName: com.example.sharding_sphere.algorithm.DataBaseShardingAlgorithm
+          student_id_inline:
+            type: CLASS_BASED
+            props:
+              strategy: standard
+              sharding-count: 2
+              algorithmClassName: com.example.sharding_sphere.algorithm.TableShardingAlgorithm
+
+    props:
+      sql-show: true
+      sql-simple: true
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        
+logging:
+  level:
+    com.example.sharding_sphere.algorithm: DEBUG
+    org.apache.shardingsphere: INFO
